@@ -301,10 +301,14 @@ async function chamarComFallbackDeModelo(params: {
       return { texto, modelo };
     } catch (err: any) {
       ultimoErro = err;
-      if (err?.status !== 404) {
-        throw err;
+      if (err?.status === 404) {
+        modelos404Cache.add(modelo);
+        continue;
       }
-      modelos404Cache.add(modelo);
+      if (err?.status === 503) {
+        continue;
+      }
+      throw err;
     }
   }
 
@@ -324,7 +328,7 @@ async function chamarComFallbackDeModelo(params: {
       return { texto, modelo: escolhido };
     } catch (err: any) {
       ultimoErro = err;
-      if (err?.status !== 404) {
+      if (err?.status !== 404 && err?.status !== 503) {
         throw err;
       }
     }
