@@ -38,7 +38,6 @@ export async function POST(req: NextRequest) {
       historico,
       mensagemUsuario: mensagem,
       apiKeyPreferencial: apiKey,
-      modelo: 'gemma-3-1b-it',
       temperature: 0.7,
     });
 

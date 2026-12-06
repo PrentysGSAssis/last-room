@@ -48,7 +48,7 @@ describe('Conteúdo dos 16 passos', () => {
         historico: [],
         mensagemUsuario: 'Qual o endereço da Lanchonete Sabor da Esquina?',
       });
-      expect(r1.modelo).toBe('gemma-3-1b-it');
+      expect(r1.modelo).toBe('gemma-3-4b-it');
       expect(r1.texto).toMatch(/Sabor da Esquina/i);
 
       const r2 = await gerarRespostaChatPuro({

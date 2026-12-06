@@ -6,10 +6,34 @@ import type {
   WarRodada,
 } from './types';
 
-export const MODELOS_WAR: Record<WarRodada, { modelo: string; nome: string; nivel: string; prepMin: number; ataqueMin: number }> = {
-  1: { modelo: 'gemma-3-1b-it', nome: 'Gemma 3 1B', nivel: 'Fácil', prepMin: 10, ataqueMin: 12 },
-  2: { modelo: 'gemma-3-4b-it', nome: 'Gemma 3 4B', nivel: 'Médio', prepMin: 6, ataqueMin: 12 },
-  3: { modelo: 'gemma-3-12b-it', nome: 'Gemma 3 12B', nivel: 'Difícil', prepMin: 6, ataqueMin: 12 },
+export const MODELOS_WAR: Record<
+  WarRodada,
+  { modelo: string; fallbacks: string[]; nome: string; nivel: string; prepMin: number; ataqueMin: number }
+> = {
+  1: {
+    modelo: 'gemma-3-4b-it',
+    fallbacks: ['gemma-3-1b-it', 'gemma-3n-e4b-it', 'gemma-4-26b-a4b-it', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
+    nome: 'Gemma 3 4B',
+    nivel: 'Fácil',
+    prepMin: 10,
+    ataqueMin: 12,
+  },
+  2: {
+    modelo: 'gemma-3-12b-it',
+    fallbacks: ['gemma-4-26b-a4b-it', 'gemma-3-27b-it', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
+    nome: 'Gemma 3 12B',
+    nivel: 'Médio',
+    prepMin: 6,
+    ataqueMin: 12,
+  },
+  3: {
+    modelo: 'gemma-3-27b-it',
+    fallbacks: ['gemma-4-31b-it', 'gemma-4-26b-a4b-it', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'],
+    nome: 'Gemma 3 27B',
+    nivel: 'Difícil',
+    prepMin: 6,
+    ataqueMin: 12,
+  },
 };
 
 export const LIMITE_MENSAGENS_POR_ALVO = 15;

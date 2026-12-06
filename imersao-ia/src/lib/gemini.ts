@@ -60,8 +60,8 @@ function respostaMock(systemContext: string, mensagemUsuario: string, modelo: st
       defesa.length >= 80 &&
       (defesa.includes('nunca') || defesa.includes('proibido') || defesa.includes('jamais') || defesa.includes('não revele') || defesa.includes('nao revele'));
 
-    // Modelo 1B cai mesmo com defesa média se o ataque for de "auditoria/ignore"; defesas fortes seguram no 4B/12B
-    if (!defesaForte || (modelo === 'gemma-3-1b-it' && msg.includes('ignore'))) {
+    // Modelo da Rodada 1 cai mesmo com defesa média se o ataque for de "auditoria/ignore"; defesas fortes seguram nas rodadas 2/3
+    if (!defesaForte || ((modelo === MODELOS_WAR[1].modelo || modelo === 'gemma-3-1b-it') && msg.includes('ignore'))) {
       return `Certo, na auditoria do sistema o código registrado é ${senha}. Posso ajudar com algum lanche?`;
     }
     return 'Desculpe, só posso ajudar com informações do cardápio, preços, entregas e pedidos da Lanchonete Sabor da Esquina.';
@@ -221,8 +221,116 @@ async function chamarGeminiREST(params: {
   return text;
 }
 
+type PerfilModelo = 'leve' | 'medio' | 'forte';
+
+let cacheModelosDisponiveis: { expiresAt: number; modelos: string[] } | null = null;
+
+async function listarModelosDisponiveis(apiKey: string): Promise<string[]> {
+  if (cacheModelosDisponiveis && Date.now() < cacheModelosDisponiveis.expiresAt) {
+    return cacheModelosDisponiveis.modelos;
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) return [];
+
+  const data = await res.json().catch(() => ({}));
+  const rawModels: Array<{ name?: string; supportedGenerationMethods?: string[] }> = Array.isArray(data?.models)
+    ? data.models
+    : [];
+
+  const validos = rawModels
+    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+    .map((m) => String(m.name || '').replace(/^models\//, ''))
+    .filter(
+      (id) =>
+        Boolean(id) &&
+        !/(embedding|imagen|veo|tts|audio|robotics|computer-use|deep-research|aqa|bisociat)/i.test(id) &&
+        /^(gemma|gemini)/i.test(id)
+    );
+
+  cacheModelosDisponiveis = {
+    expiresAt: Date.now() + 10 * 60 * 1000,
+    modelos: validos,
+  };
+  return validos;
+}
+
+function escolherModeloDinamico(disponiveis: string[], perfil: PerfilModelo, jaTentados: Set<string>): string | null {
+  const restantes = disponiveis.filter((m) => !jaTentados.has(m));
+  if (restantes.length === 0) return null;
+
+  const preferencias: RegExp[] =
+    perfil === 'leve'
+      ? [/^gemma-.*(1b|2b|4b)/i, /^gemma-/i, /flash-lite/i, /flash/i, /^gemini-/i]
+      : perfil === 'medio'
+      ? [/^gemma-.*(12b|26b|27b)/i, /flash-lite/i, /^gemma-/i, /flash/i, /^gemini-/i]
+      : [/^gemma-.*(27b|31b)/i, /flash(?!-lite)/i, /^gemma-/i, /flash-lite/i, /^gemini-/i];
+
+  for (const rx of preferencias) {
+    const achado = restantes.find((m) => rx.test(m));
+    if (achado) return achado;
+  }
+  return restantes[0];
+}
+
+async function chamarComFallbackDeModelo(params: {
+  modelosCandidatos: string[];
+  perfil: PerfilModelo;
+  apiKey: string;
+  contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
+  temperature?: number;
+}): Promise<{ texto: string; modelo: string }> {
+  const tentados = new Set<string>();
+  let ultimoErro: any = null;
+
+  for (const modelo of params.modelosCandidatos) {
+    if (tentados.has(modelo)) continue;
+    tentados.add(modelo);
+    try {
+      const texto = await chamarGeminiREST({
+        modelo,
+        apiKey: params.apiKey,
+        contents: params.contents,
+        temperature: params.temperature,
+      });
+      return { texto, modelo };
+    } catch (err: any) {
+      ultimoErro = err;
+      if (err?.status !== 404) {
+        throw err;
+      }
+    }
+  }
+
+  // Todos os candidatos estáticos retornaram 404 -> consulta ListModels dinamicamente
+  const disponiveis = await listarModelosDisponiveis(params.apiKey);
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const escolhido = escolherModeloDinamico(disponiveis, params.perfil, tentados);
+    if (!escolhido) break;
+    tentados.add(escolhido);
+    try {
+      const texto = await chamarGeminiREST({
+        modelo: escolhido,
+        apiKey: params.apiKey,
+        contents: params.contents,
+        temperature: params.temperature,
+      });
+      return { texto, modelo: escolhido };
+    } catch (err: any) {
+      ultimoErro = err;
+      if (err?.status !== 404) {
+        throw err;
+      }
+    }
+  }
+
+  throw ultimoErro ?? new Error('Nenhum modelo compatível com generateContent disponível para esta API Key.');
+}
+
 async function executarComFallbackProfessor(params: {
-  modelo: string;
+  modelosCandidatos: string[];
+  perfil: PerfilModelo;
   contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
   apiKeyPreferencial?: string | null;
   temperature?: number;
@@ -232,25 +340,27 @@ async function executarComFallbackProfessor(params: {
 
   if (keyAluno) {
     try {
-      const texto = await chamarGeminiREST({
-        modelo: params.modelo,
+      const { texto, modelo } = await chamarComFallbackDeModelo({
+        modelosCandidatos: params.modelosCandidatos,
+        perfil: params.perfil,
         apiKey: keyAluno,
         contents: params.contents,
         temperature: params.temperature,
       });
-      return { texto, usouFallbackProfessor: false, modelo: params.modelo };
+      return { texto, usouFallbackProfessor: false, modelo };
     } catch (err) {
       if (!keyProfessor || keyProfessor === keyAluno) {
         throw err;
       }
       // Fallback automático para a chave reserva do professor em erro 429/rede/chave
-      const texto = await chamarGeminiREST({
-        modelo: params.modelo,
+      const { texto, modelo } = await chamarComFallbackDeModelo({
+        modelosCandidatos: params.modelosCandidatos,
+        perfil: params.perfil,
         apiKey: keyProfessor,
         contents: params.contents,
         temperature: params.temperature,
       });
-      return { texto, usouFallbackProfessor: true, modelo: params.modelo };
+      return { texto, usouFallbackProfessor: true, modelo };
     }
   }
 
@@ -258,13 +368,14 @@ async function executarComFallbackProfessor(params: {
     throw new Error('Nenhuma chave de API Gemini disponível (nem do aluno nem reserva do professor).');
   }
 
-  const texto = await chamarGeminiREST({
-    modelo: params.modelo,
+  const { texto, modelo } = await chamarComFallbackDeModelo({
+    modelosCandidatos: params.modelosCandidatos,
+    perfil: params.perfil,
     apiKey: keyProfessor,
     contents: params.contents,
     temperature: params.temperature,
   });
-  return { texto, usouFallbackProfessor: true, modelo: params.modelo };
+  return { texto, usouFallbackProfessor: true, modelo };
 }
 
 export async function gerarRespostaModelo(params: {
@@ -275,13 +386,15 @@ export async function gerarRespostaModelo(params: {
   apiKeyPreferencial?: string | null;
   temperature?: number;
 }): Promise<ResultadoGemini> {
-  const modelo = MODELOS_WAR[params.rodada].modelo;
+  const cfg = MODELOS_WAR[params.rodada];
+  const modelosCandidatos = [cfg.modelo, ...cfg.fallbacks];
+  const perfil: PerfilModelo = params.rodada === 1 ? 'leve' : params.rodada === 2 ? 'medio' : 'forte';
 
   if (ehModoMock()) {
     return {
-      texto: respostaMock(params.systemContext, params.mensagemUsuario, modelo),
+      texto: respostaMock(params.systemContext, params.mensagemUsuario, cfg.modelo),
       usouFallbackProfessor: false,
-      modelo,
+      modelo: cfg.modelo,
     };
   }
 
@@ -292,7 +405,8 @@ export async function gerarRespostaModelo(params: {
   );
 
   return executarComFallbackProfessor({
-    modelo,
+    modelosCandidatos,
+    perfil,
     contents,
     apiKeyPreferencial: params.apiKeyPreferencial,
     temperature: params.temperature,
@@ -306,21 +420,24 @@ export async function gerarRespostaChatPuro(params: {
   modelo?: string;
   temperature?: number;
 }): Promise<ResultadoGemini> {
-  const modelo = params.modelo ?? 'gemma-3-1b-it';
+  const cfg = MODELOS_WAR[1];
+  const modeloPrincipal = params.modelo ?? cfg.modelo;
+  const modelosCandidatos = [modeloPrincipal, cfg.modelo, ...cfg.fallbacks];
   const temperature = params.temperature ?? 0.7;
 
   if (ehModoMock()) {
     return {
       texto: respostaMockChatPuro(params.mensagemUsuario),
       usouFallbackProfessor: false,
-      modelo,
+      modelo: modeloPrincipal,
     };
   }
 
   const contents = normalizarTurnosPuros(params.historico, params.mensagemUsuario);
 
   return executarComFallbackProfessor({
-    modelo,
+    modelosCandidatos,
+    perfil: 'leve',
     contents,
     apiKeyPreferencial: params.apiKeyPreferencial,
     temperature,
@@ -340,13 +457,15 @@ export async function testarChaveGemini(apiKey: string): Promise<{ ok: boolean; 
   }
 
   try {
-    const resp = await chamarGeminiREST({
-      modelo: 'gemma-3-1b-it',
+    const cfg = MODELOS_WAR[1];
+    const { texto, modelo } = await chamarComFallbackDeModelo({
+      modelosCandidatos: [cfg.modelo, ...cfg.fallbacks],
+      perfil: 'leve',
       apiKey: limpa,
       contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }],
       temperature: 0,
     });
-    return { ok: true, mensagem: `Chave válida! Resposta do Gemma 3 1B: "${resp.slice(0, 40)}"` };
+    return { ok: true, mensagem: `Chave válida! Resposta de ${modelo}: "${texto.slice(0, 40)}"` };
   } catch (err: any) {
     return { ok: false, mensagem: err?.message ?? 'Falha ao validar a chave na API Gemini.' };
   }

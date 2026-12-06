@@ -375,6 +375,7 @@ function ChatModeloPuroWidget({ alunoId }: { alunoId: string }) {
   const [input, setInput] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
+  const [modeloAtivo, setModeloAtivo] = useState<string>('');
   const listaRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -411,6 +412,7 @@ function ChatModeloPuroWidget({ alunoId }: { alunoId: string }) {
         setErro(data.error || 'Erro ao consultar o modelo.');
         return;
       }
+      if (data.modelo) setModeloAtivo(String(data.modelo));
       const idModel = `m-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setMensagens((prev) => [...prev, { id: idModel, role: 'model', conteudo: data.resposta }]);
     } catch {
@@ -426,7 +428,7 @@ function ChatModeloPuroWidget({ alunoId }: { alunoId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <Bot className="h-4 w-4 text-sky-400" />
           <span className="text-sm font-bold text-white">
-            Chat do Modelo Puro — Gemma 3 1B (versão Prompt War)
+            Chat do Modelo Puro — {modeloAtivo || 'Gemma / Flash-Lite'} (versão Prompt War)
           </span>
           <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
             Sem busca web
@@ -492,7 +494,7 @@ function ChatModeloPuroWidget({ alunoId }: { alunoId: string }) {
         {carregando && (
           <div className="flex justify-start">
             <div className="rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs text-slate-400">
-              Gemma 3 1B gerando tokens...
+              Modelo gerando tokens...
             </div>
           </div>
         )}
