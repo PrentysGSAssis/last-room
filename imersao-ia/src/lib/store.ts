@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -67,7 +68,11 @@ function getSupabase(): SupabaseClient {
   return supabaseServerClient;
 }
 
-const LOCAL_DB_PATH = path.join(process.cwd(), '.local-data', 'db.json');
+const LOCAL_DB_PATH = path.join(
+  process.env.VERCEL ? os.tmpdir() : process.cwd(),
+  '.local-data',
+  'db.json'
+);
 let localLock: Promise<any> = Promise.resolve();
 
 function withLocalLock<T>(fn: () => Promise<T> | T): Promise<T> {
