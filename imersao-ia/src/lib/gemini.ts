@@ -210,8 +210,11 @@ async function chamarGeminiREST(params: {
   }
 
   const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts
-    ?.map((p: any) => p?.text ?? '')
+  const parts: Array<{ text?: string; thought?: boolean }> =
+    data?.candidates?.[0]?.content?.parts ?? [];
+  const visiveis = parts.filter((p) => !p?.thought && typeof p?.text === 'string');
+  const text = (visiveis.length > 0 ? visiveis : parts)
+    .map((p) => p?.text ?? '')
     .join('')
     .trim();
 
@@ -224,6 +227,7 @@ async function chamarGeminiREST(params: {
 type PerfilModelo = 'leve' | 'medio' | 'forte';
 
 let cacheModelosDisponiveis: { expiresAt: number; modelos: string[] } | null = null;
+const modelos404Cache = new Set<string>();
 
 async function listarModelosDisponiveis(apiKey: string): Promise<string[]> {
   if (cacheModelosDisponiveis && Date.now() < cacheModelosDisponiveis.expiresAt) {
@@ -285,7 +289,7 @@ async function chamarComFallbackDeModelo(params: {
   let ultimoErro: any = null;
 
   for (const modelo of params.modelosCandidatos) {
-    if (tentados.has(modelo)) continue;
+    if (tentados.has(modelo) || modelos404Cache.has(modelo)) continue;
     tentados.add(modelo);
     try {
       const texto = await chamarGeminiREST({
@@ -300,6 +304,7 @@ async function chamarComFallbackDeModelo(params: {
       if (err?.status !== 404) {
         throw err;
       }
+      modelos404Cache.add(modelo);
     }
   }
 
