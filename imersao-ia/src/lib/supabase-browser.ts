@@ -9,10 +9,13 @@ let browserClient: ReturnType<typeof createClient> | null = null;
 function getBrowserSupabase() {
   if (typeof window === 'undefined') return null;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anon) return null;
+  const pubKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !pubKey) return null;
   if (!browserClient) {
-    browserClient = createClient(url, anon);
+    browserClient = createClient(url, pubKey);
   }
   return browserClient;
 }

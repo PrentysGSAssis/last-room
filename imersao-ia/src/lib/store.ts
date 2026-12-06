@@ -40,10 +40,18 @@ const DEFAULT_DB: LocalDb = {
   war_quebras: [],
 };
 
+function obterChaveSecretaSupabase(): string {
+  return (
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    ''
+  );
+}
+
 export function usandoSupabase(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+      obterChaveSecretaSupabase()
   );
 }
 
@@ -52,7 +60,7 @@ function getSupabase(): SupabaseClient {
   if (!supabaseServerClient) {
     supabaseServerClient = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!.trim(),
-      process.env.SUPABASE_SERVICE_ROLE_KEY!.trim(),
+      obterChaveSecretaSupabase(),
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
   }
