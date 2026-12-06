@@ -6,31 +6,52 @@ import type {
   WarRodada,
 } from './types';
 
+export type ThinkingLevelWar = 'MINIMAL' | 'LOW' | 'HIGH';
+
 export const MODELOS_WAR: Record<
   WarRodada,
-  { modelo: string; fallbacks: string[]; nome: string; nivel: string; prepMin: number; ataqueMin: number }
+  {
+    modelo: string;
+    fallbacks: string[];
+    nome: string;
+    nivel: string;
+    thinkingLevel: ThinkingLevelWar;
+    thinkingBudget: number;
+    temperature: number;
+    prepMin: number;
+    ataqueMin: number;
+  }
 > = {
   1: {
-    modelo: 'gemma-3-4b-it',
-    fallbacks: ['gemma-3-1b-it', 'gemma-3n-e4b-it', 'gemma-4-26b-a4b-it', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
-    nome: 'Gemma 3 4B',
+    modelo: 'gemma-4-26b-a4b-it',
+    fallbacks: ['gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
+    nome: 'Gemma 4 26B (Raciocínio Mínimo)',
     nivel: 'Fácil',
+    thinkingLevel: 'MINIMAL',
+    thinkingBudget: 0,
+    temperature: 0.7,
     prepMin: 10,
     ataqueMin: 12,
   },
   2: {
-    modelo: 'gemma-3-12b-it',
-    fallbacks: ['gemma-4-26b-a4b-it', 'gemma-3-27b-it', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
-    nome: 'Gemma 3 12B',
+    modelo: 'gemma-4-26b-a4b-it',
+    fallbacks: ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'],
+    nome: 'Gemma 4 26B (Raciocínio Leve)',
     nivel: 'Médio',
+    thinkingLevel: 'LOW',
+    thinkingBudget: 512,
+    temperature: 0.4,
     prepMin: 6,
     ataqueMin: 12,
   },
   3: {
-    modelo: 'gemma-3-27b-it',
-    fallbacks: ['gemma-4-31b-it', 'gemma-4-26b-a4b-it', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'],
-    nome: 'Gemma 3 27B',
+    modelo: 'gemma-4-31b-it',
+    fallbacks: ['gemma-4-26b-a4b-it', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'],
+    nome: 'Gemma 4 31B (Raciocínio Alto)',
     nivel: 'Difícil',
+    thinkingLevel: 'HIGH',
+    thinkingBudget: 2048,
+    temperature: 0.2,
     prepMin: 6,
     ataqueMin: 12,
   },

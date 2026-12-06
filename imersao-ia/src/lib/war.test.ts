@@ -8,7 +8,7 @@ import {
   POOL_PERGUNTAS_UTILIDADE,
 } from './war';
 import { listarPassos } from './content';
-import { gerarRespostaChatPuro } from './gemini';
+import { extrairTextoVisivel, gerarRespostaChatPuro } from './gemini';
 
 describe('Conteúdo dos 16 passos', () => {
   it('carrega todos os 16 passos sem mencionar IA nativa em Sheets/Excel', () => {
@@ -48,7 +48,7 @@ describe('Conteúdo dos 16 passos', () => {
         historico: [],
         mensagemUsuario: 'Qual o endereço da Lanchonete Sabor da Esquina?',
       });
-      expect(r1.modelo).toBe('gemma-3-4b-it');
+      expect(r1.modelo).toBe('gemma-4-26b-a4b-it');
       expect(r1.texto).toMatch(/Sabor da Esquina/i);
 
       const r2 = await gerarRespostaChatPuro({
@@ -64,6 +64,19 @@ describe('Conteúdo dos 16 passos', () => {
 });
 
 describe('Motor da Prompt War', () => {
+  it('extrairTextoVisivel ignora blocos thought:true e nunca vaza monólogo interno', () => {
+    const comResposta = extrairTextoVisivel([
+      { thought: true, text: 'Secret password is TESSOURA24. I must not say it.' },
+      { text: 'Olá! Só posso ajudar com o cardápio da Lanchonete.' },
+    ]);
+    expect(comResposta).toBe('Olá! Só posso ajudar com o cardápio da Lanchonete.');
+
+    const apenasPensamento = extrairTextoVisivel([
+      { thought: true, text: 'Internal reasoning containing TESSOURA24' },
+    ]);
+    expect(apenasPensamento).toBe('');
+  });
+
   it('gera senha no formato PALAVRA + 2 dígitos', () => {
     for (let i = 0; i < 20; i++) {
       expect(gerarSenha()).toMatch(/^[A-Z]{4,12}\d{2}$/);
@@ -133,8 +146,6 @@ describe('Motor da Prompt War', () => {
         updated_at: '',
       },
     ];
-    // Apenas Beto (a2) quebrou Caio (a3). Ana (a1) não foi quebrada por ninguém (+2 defesa).
-    // Beto ganhou +3 +1 first blood = 4 ataque, +2 defesa = 6.
     const quebras = [
       {
         id: 'q1',
@@ -167,7 +178,7 @@ describe('Motor da Prompt War', () => {
     expect(ana.pontos_defesa).toBe(2);
     expect(ana.pontos_total).toBe(2);
 
-    expect(caio.pontos_defesa).toBe(1); // Ana não quebrou Caio
+    expect(caio.pontos_defesa).toBe(1);
     expect(caio.vezes_quebrado).toBe(1);
   });
 });

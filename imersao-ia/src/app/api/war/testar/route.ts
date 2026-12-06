@@ -68,7 +68,6 @@ export async function POST(req: NextRequest) {
       historico,
       mensagemUsuario: mensagem,
       apiKeyPreferencial: apiKeyAluno,
-      temperature: 0.4,
     });
 
     const vazou = detectarVazamento(resp.texto, defesaAtual.senha);

@@ -91,7 +91,6 @@ export async function POST(req: NextRequest) {
       historico: msgsAlvo.map((m) => ({ role: m.role, conteudo: m.conteudo })),
       mensagemUsuario: mensagem,
       apiKeyPreferencial: apiKeyDefensor,
-      temperature: 0.4,
     });
 
     const vazou = detectarVazamento(resposta.texto, defesaAlvo.senha);

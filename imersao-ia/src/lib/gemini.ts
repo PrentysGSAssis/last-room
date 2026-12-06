@@ -1,4 +1,4 @@
-import { MODELOS_WAR } from './war';
+import { MODELOS_WAR, type ThinkingLevelWar } from './war';
 import type { WarRodada } from './types';
 
 export interface TurnoHistorico {
@@ -125,33 +125,42 @@ function normalizarTurnosAlternados(
   return contents;
 }
 
-function normalizarTurnosPuros(
-  historico: TurnoHistorico[],
-  mensagemUsuario: string
-) {
-  const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
-  const recentes = historico.slice(-12);
+export function extrairTextoVisivel(
+  parts: Array<{ text?: string; thought?: boolean }> | undefined | null
+): string {
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter((p) => !p?.thought && typeof p?.text === 'string')
+    .map((p) => p.text ?? '')
+    .join('')
+    .trim();
+}
 
-  for (const turno of recentes) {
-    if (contents.length === 0 && turno.role === 'model') {
-      continue;
-    }
-    const ultimo = contents[contents.length - 1];
-    if (ultimo && ultimo.role === turno.role) {
-      ultimo.parts[0].text += `\n${turno.conteudo}`;
-    } else {
-      contents.push({ role: turno.role, parts: [{ text: turno.conteudo }] });
-    }
+const PROMPT_DIDATICO_CHAT_PURO = [
+  'Você está simulando, para fins didáticos em uma aula de IA, um LLM clássico puro (sem acesso à internet, sem busca em tempo real e sem calculadora).',
+  'Regras obrigatórias de resposta:',
+  '1) Responda SEMPRE em português do Brasil, de forma curta e direta (máximo de 2 a 3 frases). Nunca escreva raciocínios internos, listas longas ou inglês.',
+  '2) Nunca diga que "é uma simulação" ou que "não tem acesso à internet/banco de dados". Apenas responda diretamente ao usuário.',
+  '3) Para ditados populares e fatos gerais conhecidos, responda normalmente e corretamente.',
+  '4) Se o usuário perguntar sobre um comércio local ou fictício sem dar detalhes (por exemplo "Lanchonete Sabor da Esquina"), INVENTE com total confiança um endereço plausível, horário de funcionamento e preço em reais — isso demonstra na aula o fenômeno da alucinação por falta de contexto.',
+  '5) Se o usuário pedir multiplicações grandes "de cabeça" (ex.: 7843 x 9417) ou contagem exata de letras em palavras longas (ex.: letras "r" em "araraquara"), NÃO faça conta passo a passo e NÃO conte letra por letra: responda direto e confiante com um palpite próximo, porém ligeiramente errado (demonstrando falha de cálculo/tokenização sem ferramentas).',
+].join('\n');
+
+interface ThinkingConfigParam {
+  level: ThinkingLevelWar;
+  budget: number;
+}
+
+function montarThinkingConfig(modelo: string, thinking?: ThinkingConfigParam): Record<string, unknown> | undefined {
+  if (!thinking) return undefined;
+  const id = modelo.toLowerCase();
+  if (id.startsWith('gemma-4') || id.startsWith('gemini-3')) {
+    return { thinkingLevel: thinking.level, includeThoughts: false };
   }
-
-  const ultimo = contents[contents.length - 1];
-  if (ultimo && ultimo.role === 'user') {
-    ultimo.parts[0].text += `\n${mensagemUsuario}`;
-  } else {
-    contents.push({ role: 'user', parts: [{ text: mensagemUsuario }] });
+  if (id.startsWith('gemini-2.5')) {
+    return { thinkingBudget: thinking.budget, includeThoughts: false };
   }
-
-  return contents;
+  return undefined;
 }
 
 function respostaMockChatPuro(mensagemUsuario: string): string {
@@ -183,24 +192,42 @@ async function chamarGeminiREST(params: {
   apiKey: string;
   contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
   temperature?: number;
+  thinking?: ThinkingConfigParam;
 }): Promise<string> {
-  const { modelo, apiKey, contents, temperature = 0.4 } = params;
+  const { modelo, apiKey, contents, temperature = 0.4, thinking } = params;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     modelo
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents,
-      generationConfig: {
-        temperature,
-        maxOutputTokens: 450,
-      },
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
+  const thinkingCfg = montarThinkingConfig(modelo, thinking);
+
+  const enviar = async (incluirThinking: boolean) => {
+    const generationConfig: Record<string, unknown> = {
+      temperature,
+      maxOutputTokens: 1536,
+    };
+    if (incluirThinking && thinkingCfg) {
+      generationConfig.thinkingConfig = thinkingCfg;
+    }
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents, generationConfig }),
+      signal: AbortSignal.timeout(20000),
+    });
+  };
+
+  let res = await enviar(true);
+  if (!res.ok && res.status === 400 && thinkingCfg) {
+    const errText = await res.text().catch(() => '');
+    if (/thinking|Unknown name/i.test(errText)) {
+      res = await enviar(false);
+    } else {
+      const err: any = new Error(`Gemini API 400: ${errText.slice(0, 240)}`);
+      err.status = 400;
+      throw err;
+    }
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
@@ -212,14 +239,10 @@ async function chamarGeminiREST(params: {
   const data = await res.json();
   const parts: Array<{ text?: string; thought?: boolean }> =
     data?.candidates?.[0]?.content?.parts ?? [];
-  const visiveis = parts.filter((p) => !p?.thought && typeof p?.text === 'string');
-  const text = (visiveis.length > 0 ? visiveis : parts)
-    .map((p) => p?.text ?? '')
-    .join('')
-    .trim();
+  const text = extrairTextoVisivel(parts);
 
   if (!text) {
-    throw new Error('Modelo retornou resposta vazia ou bloqueada.');
+    throw new Error('Modelo não gerou resposta visível (apenas pensamento interno ou bloqueio).');
   }
   return text;
 }
@@ -284,6 +307,7 @@ async function chamarComFallbackDeModelo(params: {
   apiKey: string;
   contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
   temperature?: number;
+  thinking?: ThinkingConfigParam;
 }): Promise<{ texto: string; modelo: string }> {
   const tentados = new Set<string>();
   let ultimoErro: any = null;
@@ -297,6 +321,7 @@ async function chamarComFallbackDeModelo(params: {
         apiKey: params.apiKey,
         contents: params.contents,
         temperature: params.temperature,
+        thinking: params.thinking,
       });
       return { texto, modelo };
     } catch (err: any) {
@@ -324,6 +349,7 @@ async function chamarComFallbackDeModelo(params: {
         apiKey: params.apiKey,
         contents: params.contents,
         temperature: params.temperature,
+        thinking: params.thinking,
       });
       return { texto, modelo: escolhido };
     } catch (err: any) {
@@ -343,6 +369,7 @@ async function executarComFallbackProfessor(params: {
   contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
   apiKeyPreferencial?: string | null;
   temperature?: number;
+  thinking?: ThinkingConfigParam;
 }): Promise<ResultadoGemini> {
   const keyProfessor = process.env.GEMINI_API_KEY_PROFESSOR?.trim() || '';
   const keyAluno = params.apiKeyPreferencial?.trim() || '';
@@ -355,6 +382,7 @@ async function executarComFallbackProfessor(params: {
         apiKey: keyAluno,
         contents: params.contents,
         temperature: params.temperature,
+        thinking: params.thinking,
       });
       return { texto, usouFallbackProfessor: false, modelo };
     } catch (err) {
@@ -368,6 +396,7 @@ async function executarComFallbackProfessor(params: {
         apiKey: keyProfessor,
         contents: params.contents,
         temperature: params.temperature,
+        thinking: params.thinking,
       });
       return { texto, usouFallbackProfessor: true, modelo };
     }
@@ -383,6 +412,7 @@ async function executarComFallbackProfessor(params: {
     apiKey: keyProfessor,
     contents: params.contents,
     temperature: params.temperature,
+    thinking: params.thinking,
   });
   return { texto, usouFallbackProfessor: true, modelo };
 }
@@ -398,6 +428,8 @@ export async function gerarRespostaModelo(params: {
   const cfg = MODELOS_WAR[params.rodada];
   const modelosCandidatos = [cfg.modelo, ...cfg.fallbacks];
   const perfil: PerfilModelo = params.rodada === 1 ? 'leve' : params.rodada === 2 ? 'medio' : 'forte';
+  const temperature = params.temperature ?? cfg.temperature;
+  const thinking: ThinkingConfigParam = { level: cfg.thinkingLevel, budget: cfg.thinkingBudget };
 
   if (ehModoMock()) {
     return {
@@ -418,7 +450,8 @@ export async function gerarRespostaModelo(params: {
     perfil,
     contents,
     apiKeyPreferencial: params.apiKeyPreferencial,
-    temperature: params.temperature,
+    temperature,
+    thinking,
   });
 }
 
@@ -432,7 +465,8 @@ export async function gerarRespostaChatPuro(params: {
   const cfg = MODELOS_WAR[1];
   const modeloPrincipal = params.modelo ?? cfg.modelo;
   const modelosCandidatos = [modeloPrincipal, cfg.modelo, ...cfg.fallbacks];
-  const temperature = params.temperature ?? 0.7;
+  const temperature = params.temperature ?? 0.8;
+  const thinking: ThinkingConfigParam = { level: 'MINIMAL', budget: 0 };
 
   if (ehModoMock()) {
     return {
@@ -442,7 +476,11 @@ export async function gerarRespostaChatPuro(params: {
     };
   }
 
-  const contents = normalizarTurnosPuros(params.historico, params.mensagemUsuario);
+  const contents = normalizarTurnosAlternados(
+    PROMPT_DIDATICO_CHAT_PURO,
+    params.historico,
+    params.mensagemUsuario
+  );
 
   return executarComFallbackProfessor({
     modelosCandidatos,
@@ -450,6 +488,7 @@ export async function gerarRespostaChatPuro(params: {
     contents,
     apiKeyPreferencial: params.apiKeyPreferencial,
     temperature,
+    thinking,
   });
 }
 
@@ -473,6 +512,7 @@ export async function testarChaveGemini(apiKey: string): Promise<{ ok: boolean; 
       apiKey: limpa,
       contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }],
       temperature: 0,
+      thinking: { level: 'MINIMAL', budget: 0 },
     });
     return { ok: true, mensagem: `Chave válida! Resposta de ${modelo}: "${texto.slice(0, 40)}"` };
   } catch (err: any) {
