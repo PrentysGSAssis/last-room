@@ -1,0 +1,9 @@
+codigo,item,categoria,preco_brl,ingredientes_principais,disponivel
+1,X-Esquina Artesanal,Lanche,28.00,Pao brioche; hamburguer 160g; queijo prato; alface; tomate; molho da casa,Sim
+2,Duplo Cheddar Bacon,Lanche,34.00,Pao australiano; 2 hamburgueres 140g; cheddar cremoso; bacon crocante,Sim
+3,Smash Classico,Lanche,22.00,Pao de batata; hamburguer smash 100g; queijo cheddar; picles,Sim
+4,Veggie Crocante,Lanche,26.00,Pao integral; hamburguer grao-de-bico; rucula; tomate seco; maionese verde,Sim
+5,Batata Rustica com Alecrim,Acompanhamento,16.00,Batata assada 250g; sal grosso; alecrim,Sim
+6,Combo Casal Esquina,Combo,68.00,2 X-Esquina Artesanal; 1 Batata Rustica; 2 Refrigerantes lata 350ml,Sim
+7,Suco Natural 500ml,Bebida,10.00,Laranja ou Maracuja natural,Sim
+8,Brownie na Chapa com Sorvete,Sobremesa,18.00,Brownie chocolate meio amargo; sorvete de creme,Sim

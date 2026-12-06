@@ -1,0 +1,11 @@
+APIs, Webhooks e Integração entre Sistemas (Texto-Base para Teste de Assistentes)
+
+Quando desenvolvemos aplicações modernas, raramente um único sistema resolve tudo sozinho. Um site de pedidos precisa consultar o estoque, cobrar via PIX e enviar uma mensagem de confirmação. A ponte que permite esses sistemas conversarem entre si com segurança é chamada de API (Application Programming Interface).
+
+Uma API funciona como um contrato de comunicação bem definido. Pense em um restaurante: você (cliente) não entra na cozinha para mexer nas panelas; você faz um pedido ao garçom (a API) seguindo o cardápio (a documentação), e ele retorna com o prato pronto ou com um aviso de erro caso o ingrediente tenha acabado. Na web, esse pedido geralmente viaja por HTTP usando métodos como GET (buscar dados), POST (criar ou enviar dados), PUT/PATCH (atualizar) e DELETE (remover), quase sempre trocando informações no formato JSON.
+
+Para evitar que qualquer desconhecido acesse dados privados ou sobrecarregue o servidor, as APIs utilizam autenticação — frequentemente por meio de uma Chave de API (API Key) enviada no cabeçalho da requisição — e aplicam limites de taxa (rate limit), restringindo quantas chamadas podem ser feitas por minuto.
+
+Enquanto uma API tradicional segue o modelo de requisição e resposta (o cliente pergunta quando precisa), um Webhook inverte a lógica. Em vez de seu sistema perguntar de cinco em cinco segundos "já chegou pedido novo?", o próprio serviço externo envia automaticamente uma notificação HTTP POST para a sua URL no exato instante em que o evento acontece. É por isso que webhooks são a base da maioria das automações modernas: eles funcionam como gatilhos em tempo real, economizando recursos e evitando verificações repetitivas (polling).
+
+Em resumo, dominar integrações significa saber quando pedir dados sob demanda via API, quando reagir a eventos instantâneos via Webhook e como proteger chaves e limites de uso para manter o sistema confiável.

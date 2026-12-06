@@ -1,0 +1,50 @@
+[
+  {
+    "termo": "LLM (Large Language Model)",
+    "definicao": "Modelo estatístico treinado em grandes volumes de texto para prever o próximo token provável dado um contexto."
+  },
+  {
+    "termo": "Token",
+    "definicao": "Fragmento de texto usado pelo modelo para ler e gerar linguagem (em português, cerca de 3 a 4 caracteres por token)."
+  },
+  {
+    "termo": "Janela de Contexto",
+    "definicao": "Limite máximo de tokens que o modelo consegue considerar ao mesmo tempo durante uma interação."
+  },
+  {
+    "termo": "Alucinação",
+    "definicao": "Quando o modelo gera uma informação falsa ou inventada com tom convincente por falta de dados no contexto."
+  },
+  {
+    "termo": "Modelo vs. Chat",
+    "definicao": "Modelo é o motor de linguagem; Chat é o aplicativo ao redor dele (com prompt de sistema, histórico e ferramentas)."
+  },
+  {
+    "termo": "Os 5 Pilares do Prompt",
+    "definicao": "Estrutura prática de entrada: Persona + Tarefa + Contexto + Layout de Saída + Restrições (+ Exemplos opcional)."
+  },
+  {
+    "termo": "Assistente",
+    "definicao": "Configuração permanente sobre um modelo (ex.: Gemini Gems, GPTs, Claude Projects) com instruções fixas e arquivos."
+  },
+  {
+    "termo": "Chave de API (API Key)",
+    "definicao": "Credencial secreta que autentica sistemas externos (Make, n8n, aplicações web) para chamar o modelo fora do chat."
+  },
+  {
+    "termo": "Temperature",
+    "definicao": "Parâmetro que controla a aleatoriedade da resposta: perto de 0.0 fica previsível; valores altos aumentam a variação."
+  },
+  {
+    "termo": "Automação (Gatilho -> IA -> Ação)",
+    "definicao": "Fluxo de caminho fixo (determinístico) disparado por um evento em que a IA executa uma etapa pontual."
+  },
+  {
+    "termo": "Agente de IA",
+    "definicao": "Sistema orientado a objetivo que decide sozinho quais ferramentas usar e em que ordem até concluir a tarefa."
+  },
+  {
+    "termo": "Prompt Injection",
+    "definicao": "Ataque em que o usuário envia instruções disfarçadas tentando sobrescrever as regras internas do bot."
+  }
+]

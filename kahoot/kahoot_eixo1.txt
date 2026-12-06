@@ -1,0 +1,115 @@
+01 Q-ME1a-D1) Como um LLM gera respostas a partir de um texto enviado?
+#Prevê o próximo token mais provável com base no contexto
+Consulta um banco de dados oficial para checar cada fato
+Pensa com consciência própria antes de formular uma frase
+Executa algoritmos determinísticos sem depender de contexto
+
+02 Q-ME1b-D1) O limite de janela de contexto de um LLM funciona como:
+#Uma mesa de trabalho com espaço limitado para papéis abertos
+Um disco rígido permanente que guarda tudo para sempre
+Um antivírus que impede o usuário de enviar textos grandes
+Um processador dedicado apenas a cálculos matemáticos exatos
+
+03 Q-ME1b-D1) Um LLM alucina informações confiantes como um estudante que:
+#Completa uma frase de ouvido quando não leu o assunto
+Recusa responder sempre que detecta dúvida na pergunta
+Pesquisa no Google automaticamente antes de dizer algo
+Lê o código-fonte do site para conferir cada dado citado
+
+04 Q-ME1a-D1) Qual é a diferença principal entre Modelo e Chat?
+#Modelo é o motor de linguagem; Chat é o produto ao redor dele
+Modelo exige internet; Chat funciona totalmente offline
+Modelo serve só para imagens; Chat processa apenas textos
+Não há diferença: ChatGPT e GPT significam a mesma coisa
+
+05 Q-ME1b-D2) Comparando Modelo e Chat a um carro, o Chat equivale a:
+#Cabine, painel, volante e recursos extras em volta do motor
+Combustível usado para gerar energia dentro dos cilindros
+Estrada asfaltada que impede o carro de sair da faixa
+Oficina mecânica que fabrica peças de reposição do zero
+
+06 Q-ME1b-D3) Por que o mesmo prompt gera resultados diferentes no Gemini e ChatGPT?
+#Cada chat envolve o motor com regras, memória e ferramentas próprias
+Apenas um deles usa tokens; o outro compreende a realidade
+O ChatGPT não possui prompt de sistema oculto na interface
+Um dos chats converte tudo em SQL antes de responder texto
+
+07 Q-ME2a-D1) Uma aluna pediu "ajude com minha aula" e recebeu resposta genérica. O que faltou?
+#Especificar objetivo, público, formato e restrições no prompt
+Trocar o navegador para limpar o cache antes de perguntar
+Repetir a mesma frase três vezes em mensagens separadas
+Pedir que a IA responda sem usar janela de contexto
+
+08 Q-ME2b-D2) Na Lanchonete, pedimos uma tabela de combos sem jargões para WhatsApp. Usamos:
+#Os 5 pilares: Persona, Tarefa, Contexto, Layout e Restrições
+Apenas o nome do modelo escolhido na barra superior do chat
+Um fluxo automático com webhook antes de escrever o prompt
+Somente a data de corte do modelo para evitar alucinação
+
+09 Q-ME2b-D1) Para não colar o mesmo prompt gigante todo dia ao criar slides, usamos:
+#Um Assistente com instruções permanentes e arquivos anexos
+Uma pergunta vaga para a IA adivinhar o estilo da turma
+O histórico anônimo do navegador sem login na plataforma
+A troca manual de modelo a cada parágrafo da conversa
+
+10 Q-ME2a-D2) Um bot de lanchonete inventa promoções que não existem. Qual é a melhor correção?
+#Anexar a ficha oficial e restringir respostas fora do cardápio
+Aumentar a criatividade pedindo respostas mais originais
+Remover todas as restrições para deixar o modelo livre
+Usar um prompt mais curto para economizar janela de contexto
+
+11 Q-ME2b-D2) Você criou o Assistente Gerador de Kahoot e anexou as regras. Qual a vantagem?
+#Ele aplica limites e formato automaticamente em novos textos
+Ele publica o quiz no site do Kahoot sem revisão humana
+Ele elimina o limite de tokens da janela de contexto do modelo
+Ele garante que nenhuma questão jamais precise de revisão
+
+12 Q-ME2b-D3) Um prompt tem Persona, Tarefa, Layout e Restrições, mas erra o público. Faltou:
+#Contexto descrevendo quem vai ler e qual problema resolver
+Adicionar mais adjetivos para o modelo soar mais inteligente
+Trocar o layout de tabela para texto corrido sem regras
+Remover a Persona para não confundir o tamanho dos tokens
+
+13 Q-VF1a-D1) Verdadeiro ou falso: tokens são blocos de texto menores que palavras inteiras.
+#Verdadeiro
+Falso
+
+14 Q-VF1b-D1) Verdadeiro ou falso: um Assistente substitui instruções fixas sem precisar de modelo.
+Verdadeiro
+#Falso
+
+15 Q-VF1a-D2) Verdadeiro ou falso: melhor contexto na entrada aumenta a chance de boa saída.
+#Verdadeiro
+Falso
+
+16 Q-VF1b-D3) Verdadeiro ou falso: se a IA tem arquivos anexos, é impossível ela alucinar.
+Verdadeiro
+#Falso
+
+17 Q-PZ1d-D1) Ordene a jornada de maturidade do nível mais simples ao mais avançado:
+Assistente especializado
+Chat simples
+Modelo puro
+Prompt estruturado
+Correta: 3, 2, 4, 1 #
+
+18 Q-PZ1b-D1) Ordene os 4 primeiros pilares da estrutura de prompt vista em aula:
+Layout de Saída
+Persona
+Contexto
+Tarefa
+Correta: 2, 4, 3, 1 #
+
+19 Q-PZ1c-D2) Ordene o fluxo correto para transformar um pedido vago em um Assistente:
+Testar e refinar com restrições
+Definir os 5 pilares do prompt
+Salvar instruções fixas e arquivos no Gem
+Perceber falha do pedido genérico no chat
+Correta: 4, 2, 1, 3 #
+
+20 Q-PZ1f-D3) Ordene a sequência recomendada para validar o Assistente de Kahoot com segurança:
+Anexar guia de regras do Kahoot
+Definir Persona, Tarefa e Restrições
+Conferir limites de caracteres na saída
+Testar com texto-base real da aula
+Correta: 2, 1, 4, 3 #

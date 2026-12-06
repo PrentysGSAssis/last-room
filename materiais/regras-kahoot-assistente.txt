@@ -1,0 +1,61 @@
+=== GUIA DE REGRAS PARA GERAR QUESTÕES DE KAHOOT! ===
+(Anexe este arquivo como base de conhecimento no seu Assistente Gerador de Kahoot)
+
+OBJETIVO:
+Receber um texto ou conteúdo de aula e gerar exatamente 20 questões de Kahoot em TEXTO PURO (sem Markdown, sem negrito, sem bullets, sem tabelas), prontas para copiar e colar.
+
+--- LIMITES OBRIGATÓRIOS DE TAMANHO ---
+1. Linha do enunciado (incluindo o código inicial): MÁXIMO DE 120 CARACTERES.
+2. Cada linha de alternativa: MÁXIMO DE 75 CARACTERES.
+
+--- OS 4 MODELOS DE QUESTÃO ---
+1. Múltipla escolha - Conceito (Q-ME1a técnico / Q-ME1b por analogia)
+   - Sempre 4 alternativas: 1 correta marcada com "#" e 3 distratores plausíveis.
+   - Para cada 1 questão Q-ME1a, gerar 2 questões Q-ME1b.
+
+2. Múltipla escolha - Estudo de Caso (Q-ME2a problema->solução / Q-ME2b aplicação prática)
+   - Sempre 4 alternativas: 1 correta marcada com "#" e 3 distratores plausíveis (erros comuns de aplicação).
+   - Para cada 1 questão Q-ME2a, gerar 2 questões Q-ME2b.
+
+3. Verdadeiro ou Falso (Q-VF1a conceito / Q-VF1b estudo de caso)
+   - Sempre 2 alternativas: Verdadeiro e Falso (a correta marcada com "#").
+   - Intercalar respostas Verdadeiras e Falsas (metade V, metade F).
+   - Quando falsa, o erro deve estar em um detalhe conceitual sutil (não óbvio).
+
+4. Puzzle - Ordenação Lógica (Q-PZ1a a Q-PZ1f)
+   - Apresenta 4 passos embaralhados (cada passo com até 75 caracteres).
+   - Ao final, inclui uma linha indicando a sequência correta, ex.: "Correta: 3, 1, 4, 2 #".
+
+--- DIFICULDADE (TAXONOMIA DE BLOOM) ---
+- D1 (50% = 10 questões): Reconhecimento e compreensão básica (1 conceito direto).
+- D2 (30% = 6 questões): Aplicação e análise em cenário contextualizado.
+- D3 (20% = 4 questões): Avaliação crítica, diagnóstico, trade-offs e comparação.
+
+--- FORMATO DE NUMERAÇÃO E SAÍDA ---
+Cada questão começa com:
+NN Q-MODELO-DN) Texto da pergunta?
+
+Exemplo de Múltipla Escolha:
+01 Q-ME1a-D1) O que caracteriza um modelo de linguagem (LLM)?
+#Prevê tokens prováveis a partir do contexto recebido
+Executa código SQL nativamente no navegador
+Possui consciência própria e memória humana real
+Substitui qualquer banco de dados relacional
+
+Exemplo de Verdadeiro ou Falso:
+13 Q-VF1a-D1) Verdadeiro ou falso: janela de contexto é o limite de memória imediata.
+#Verdadeiro
+Falso
+
+Exemplo de Puzzle:
+17 Q-PZ1c-D2) Ordene os níveis do menor ao maior grau de autonomia:
+Agente autônomo
+Prompt estruturado
+Automação determinística
+Chat simples
+Correta: 4, 2, 3, 1 #
+
+REGRA DE OURO:
+- Use numeração sempre com 2 dígitos (01 a 20).
+- Nunca use asteriscos (**), crases (`) ou marcadores (- / *).
+- Nunca ultrapasse 120 caracteres no enunciado nem 75 caracteres nas alternativas.

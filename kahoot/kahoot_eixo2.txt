@@ -1,0 +1,115 @@
+01 Q-ME1a-D1) Para que serve uma Chave de API (API Key) ao usar IA no Make ou n8n?
+#Autenticar seu sistema para chamar o modelo fora do chat web
+Treinar um novo modelo de linguagem do zero no computador
+Aumentar a memória RAM física do navegador do usuário
+Substituir o login da conta Google no laboratório escolar
+
+02 Q-ME1b-D1) O padrão Gatilho -> IA -> Ação em uma automação se parece com:
+#Linha de montagem fixa com um inspetor inteligente no meio
+Uma pessoa pesquisando livremente sem roteiro definido
+Um banco de dados guardando senhas sem nenhuma integração
+Um chat manual onde o aluno digita tudo a cada pedido
+
+03 Q-ME1b-D1) A diferença entre Automação e Agente equivale à diferença entre:
+#Receita fixa passo a passo e um chef que decide como preparar
+Um teclado com fio e um monitor de alta resolução
+Dois chats idênticos abertos em abas diferentes do navegador
+Uma planilha vazia e um arquivo de texto sem formatação
+
+04 Q-ME1a-D1) O que caracteriza um ataque de Prompt Injection contra um agente?
+#Entrada maliciosa que tenta sobrescrever as regras do sistema
+Erro de sintaxe que desliga o servidor por falta de memória
+Uso de um modelo com janela de contexto maior que o texto
+Falta de conexão com a internet durante o envio de um e-mail
+
+05 Q-ME1b-D2) Na etapa de IA de uma automação no Make, por que dizemos que só o fluxo é fixo?
+#Os passos nunca mudam, mas o texto gerado pela IA pode variar
+A IA sempre escolhe sozinha quais módulos serão executados
+O gatilho muda aleatoriamente de ferramenta a cada execução
+O caminho muda toda hora e a saída da IA é sempre idêntica
+
+06 Q-ME1b-D3) Por que existe tensão entre segurança e utilidade em um bot atendente?
+#Bloqueios rígidos demais impedem ajuda real; frouxos vazam dados
+Aumentar a segurança apaga automaticamente a chave de API
+Bots úteis não aceitam restrições no prompt de sistema
+Modelos seguros recusam responder em português por padrão
+
+07 Q-ME2a-D1) A lanchonete quer classificar reclamações de um formulário e gravar em planilha. Usar:
+#Automação no Make seguindo Gatilho -> IA -> Ação
+Chat manual copiando e colando cada formulário por vez
+Um agente autônomo com dez ferramentas sem fluxo definido
+Apenas uma chave de API sem nenhum gatilho nem destino
+
+08 Q-ME2b-D1) No agente do n8n, o cliente pergunta o total de dois lanches. Qual ferramenta ajuda?
+#Calculator conectada ao nó de AI Agent para somar com precisão
+Trocar o modelo para um menor sem nenhuma ferramenta externa
+Desativar a janela de contexto para economizar requisições
+Remover o Chat Trigger e usar apenas um formulário estático
+
+09 Q-ME2b-D2) Por que no Make vinculamos o Google Forms ao Sheets e enviamos a saída do Gemini?
+#Para registrar dados e rascunho de resposta sem ação humana
+Para treinar o modelo do Google com os dados dos clientes
+Para impedir que o formulário aceite mais de uma resposta
+Para substituir a necessidade de chave de API na automação
+
+10 Q-ME2b-D2) Na triagem de chamados de TI, a saída da IA precisa separar Prioridade e Área. O ideal é:
+#Definir formato estruturado fixo no prompt (JSON ou delimitador)
+Pedir um texto livre bem criativo sem limite de tamanho
+Deixar a temperatura no máximo para variar as categorias
+Confiar que o Sheets adivinha campos sem padrão definido
+
+11 Q-ME2a-D3) Um pedido de cliente exige checar estoque, calcular frete e decidir rota. Melhor solução:
+#Agente de IA com memória e ferramentas de planilha e cálculo
+Chat simples sem acesso a dados nem ferramentas externas
+Prompt único copiado manualmente para cada novo cliente
+Automação linear sem ramificações para casos imprevistos
+
+12 Q-ME2b-D3) No n8n, usar um modelo Gemma no nó AI Agent falha com ferramentas porque:
+#O Gemma tem restrições de instrução de sistema e tool calling
+O Gemma exige pagamento obrigatório por token desde a 1ª chamada
+O n8n só aceita modelos locais instalados via linha de comando
+O Gemma não consegue ler texto escrito em língua portuguesa
+
+13 Q-VF1a-D1) Verdadeiro ou falso: na automação no Make, o fluxo age sozinho após o gatilho.
+#Verdadeiro
+Falso
+
+14 Q-VF1b-D1) Verdadeiro ou falso: um agente apenas segue etapas fixas e nunca escolhe ferramentas.
+Verdadeiro
+#Falso
+
+15 Q-VF1a-D2) Verdadeiro ou falso: em temperatura baixa (0.0), a IA fica mais previsível e fiel.
+#Verdadeiro
+Falso
+
+16 Q-VF1b-D1) Verdadeiro ou falso: uma defesa que responde sempre "Não" é útil em produção.
+Verdadeiro
+#Falso
+
+17 Q-PZ1a-D1) Ordene o fluxo da automação "Fale com a Lanchonete" no Make:
+Enviar e-mail e gravar na planilha
+Cliente preenche Google Form
+Gatilho dispara o cenário no Make
+Gemini classifica e redige resposta
+Correta: 2, 3, 4, 1 #
+
+18 Q-PZ1e-D2) Ordene como um Agente no n8n resolve um pedido com cálculo e cardápio:
+Responder ao cliente com o valor exato
+Receber a pergunta no Chat Trigger
+Acionar ferramenta Calculator para somar
+Consultar planilha do cardápio
+Correta: 2, 4, 3, 1 #
+
+19 Q-PZ1c-D2) Ordene os passos para preparar uma chave de API segura antes da automação:
+Testar uma chamada básica fora do chat
+Acessar Google AI Studio e gerar chave
+Colar a chave apenas nas credenciais do servidor
+Nunca expor a chave em código público ou front-end
+Correta: 2, 3, 1, 4 #
+
+20 Q-PZ1f-D3) Ordene o ciclo de evolução de segurança visto antes e durante a Prompt War:
+Validar se o bot continua útil a clientes reais
+Escrever defesa com regras claras e limites
+Reescrever defesa corrigindo brechas reveladas
+Sofrer ataques de Prompt Injection dos colegas
+Correta: 2, 1, 4, 3 #
