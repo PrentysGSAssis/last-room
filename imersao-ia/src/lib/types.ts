@@ -146,4 +146,5 @@ export interface EstadoPublico {
   }>;
   usando_supabase: boolean;
   llm_mock: boolean;
+  server_now: string;
 }

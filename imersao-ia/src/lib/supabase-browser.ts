@@ -23,12 +23,19 @@ function getBrowserSupabase() {
 export function useEstadoSincronizado(pollMs = 2000) {
   const [estado, setEstado] = useState<EstadoPublico | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
 
   const recarregar = useCallback(async () => {
     try {
+      const t0 = Date.now();
       const res = await fetch('/api/estado', { cache: 'no-store' });
       if (!res.ok) throw new Error('Falha ao buscar estado.');
       const data = (await res.json()) as EstadoPublico;
+      const t1 = Date.now();
+      const srv = Date.parse(data.server_now);
+      if (Number.isFinite(srv)) {
+        setClockOffsetMs(srv - Math.round((t0 + t1) / 2));
+      }
       setEstado(data);
       setErro(null);
     } catch (e: any) {
@@ -56,5 +63,5 @@ export function useEstadoSincronizado(pollMs = 2000) {
     };
   }, [pollMs, recarregar]);
 
-  return { estado, erro, recarregar };
+  return { estado, erro, recarregar, clockOffsetMs };
 }

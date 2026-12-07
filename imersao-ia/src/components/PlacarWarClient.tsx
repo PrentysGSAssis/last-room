@@ -12,7 +12,7 @@ function formatar(seg: number | null) {
 }
 
 export function PlacarWarClient() {
-  const { estado } = useEstadoSincronizado(1500);
+  const { estado, clockOffsetMs } = useEstadoSincronizado(1500);
   const [seg, setSeg] = useState<number | null>(null);
 
   useEffect(() => {
@@ -21,12 +21,13 @@ export function PlacarWarClient() {
       if (!s) return setSeg(null);
       if (s.war_pausado_restante_seg !== null) return setSeg(s.war_pausado_restante_seg);
       if (!s.war_timer_fim) return setSeg(null);
-      setSeg(Math.max(0, Math.ceil((new Date(s.war_timer_fim).getTime() - Date.now()) / 1000)));
+      const agoraServidor = Date.now() + clockOffsetMs;
+      setSeg(Math.max(0, Math.ceil((new Date(s.war_timer_fim).getTime() - agoraServidor) / 1000)));
     };
     tick();
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [estado?.sessao]);
+  }, [estado?.sessao, clockOffsetMs]);
 
   const rodada = estado?.sessao.war_rodada ?? 1;
   const info = MODELOS_WAR[rodada];

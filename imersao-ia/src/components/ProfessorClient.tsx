@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Swords,
   Trophy,
+  UserX,
 } from 'lucide-react';
 import type { Passo, WarDefesaRecord, WarRodada } from '@/lib/types';
 import { obterChavesProgressoDoPasso } from '@/lib/progresso';
@@ -349,20 +350,40 @@ export function ProfessorClient({ passos }: { passos: Passo[] }) {
                       )}
                     </td>
                     <td className="py-2.5">
-                      {def && !def.travada && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {def && !def.travada && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              disparar(
+                                { acao: 'war_aprovar_defesa', alunoId: a.id, rodada: sessao?.war_rodada },
+                                `Defesa de ${a.nome} aprovada manualmente.`
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5" /> Aprovar manualmente
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() =>
-                            disparar(
-                              { acao: 'war_aprovar_defesa', alunoId: a.id, rodada: sessao?.war_rodada },
-                              `Defesa de ${a.nome} aprovada manualmente.`
-                            )
-                          }
-                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                `Expulsar "${a.nome}" da sala e apagar TODOS os dados dele (progresso, chave de API, senhas, defesas e histórico da War)?`
+                              )
+                            ) {
+                              disparar(
+                                { acao: 'expulsar_aluno', alunoId: a.id },
+                                `Aluno ${a.nome} expulso e todos os dados removidos.`
+                              );
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
                         >
-                          <ShieldCheck className="h-3.5 w-3.5" /> Aprovar manualmente
+                          <UserX className="h-3.5 w-3.5" /> Expulsar
                         </button>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 );

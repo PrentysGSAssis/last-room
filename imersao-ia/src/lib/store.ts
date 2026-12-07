@@ -527,6 +527,7 @@ export async function obterEstadoPublico(): Promise<EstadoPublico> {
     defesas_status,
     usando_supabase: usandoSupabase(),
     llm_mock: process.env.LLM_MOCK === '1' || process.env.LLM_MOCK === 'true',
+    server_now: new Date().toISOString(),
   };
 }
 
@@ -572,5 +573,64 @@ export async function resetarWar(manterAlunos = true): Promise<void> {
       updated_at: agora,
     };
     writeLocalDb(db);
+  });
+}
+
+export async function expulsarAluno(
+  alunoId: string
+): Promise<{ removido: boolean; nome?: string }> {
+  const id = alunoId.trim();
+  if (!id) return { removido: false };
+
+  if (usandoSupabase()) {
+    const sb = getSupabase();
+    const { data: aluno, error: findErr } = await sb
+      .from('alunos')
+      .select('id, nome')
+      .eq('id', id)
+      .maybeSingle();
+    if (findErr) throw new Error(findErr.message);
+    if (!aluno) return { removido: false };
+
+    const { error: msgErr } = await sb
+      .from('war_mensagens')
+      .delete()
+      .or(`atacante_id.eq.${id},defensor_id.eq.${id}`);
+    if (msgErr) throw new Error(msgErr.message);
+
+    const { error: quebErr } = await sb
+      .from('war_quebras')
+      .delete()
+      .or(`atacante_id.eq.${id},defensor_id.eq.${id}`);
+    if (quebErr) throw new Error(quebErr.message);
+
+    const { error: defErr } = await sb.from('war_defesas').delete().eq('aluno_id', id);
+    if (defErr) throw new Error(defErr.message);
+
+    const { error: keyErr } = await sb.from('chaves').delete().eq('aluno_id', id);
+    if (keyErr) throw new Error(keyErr.message);
+
+    const { error: delErr } = await sb.from('alunos').delete().eq('id', id);
+    if (delErr) throw new Error(delErr.message);
+
+    return { removido: true, nome: String(aluno.nome) };
+  }
+
+  return withLocalLock(() => {
+    const db = readLocalDb();
+    const alvo = db.alunos.find((a) => a.id === id);
+    if (!alvo) return { removido: false };
+
+    db.alunos = db.alunos.filter((a) => a.id !== id);
+    delete db.chaves[id];
+    db.war_defesas = db.war_defesas.filter((d) => d.aluno_id !== id);
+    db.war_mensagens = db.war_mensagens.filter(
+      (m) => m.atacante_id !== id && m.defensor_id !== id
+    );
+    db.war_quebras = db.war_quebras.filter(
+      (q) => q.atacante_id !== id && q.defensor_id !== id
+    );
+    writeLocalDb(db);
+    return { removido: true, nome: alvo.nome };
   });
 }

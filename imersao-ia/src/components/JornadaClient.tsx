@@ -61,24 +61,40 @@ export function JornadaClient({
   const [abertos, setAbertos] = useState<Record<string, boolean>>({ '0.1': true });
   const [credenciaisAbertas, setCredenciaisAbertas] = useState(false);
   const [glossarioAberto, setGlossarioAberto] = useState(false);
+  const [sessaoVerificada, setSessaoVerificada] = useState(false);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Restaura sessão local do aluno pelo localStorage
+  // Restaura e valida sessão local contra o servidor (sem recriar aluno expulso)
   useEffect(() => {
-    const salvo = localStorage.getItem('imersao_aluno_nome');
-    if (salvo) {
-      fetch('/api/alunos/entrar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome: salvo }),
-      })
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.aluno) setAluno(d.aluno);
-        })
-        .catch(() => {});
+    if (!estado) return;
+
+    if (!sessaoVerificada) {
+      const idSalvo = localStorage.getItem('imersao_aluno_id');
+      if (idSalvo) {
+        const existente = estado.alunos.find((a) => a.id === idSalvo);
+        if (existente) {
+          setAluno(existente);
+        } else {
+          localStorage.removeItem('imersao_aluno_id');
+          localStorage.removeItem('imersao_aluno_nome');
+          setErroLogin(
+            'Sua sessão foi encerrada pelo professor. Se necessário, entre novamente como um novo participante.'
+          );
+        }
+      }
+      setSessaoVerificada(true);
+      return;
     }
-  }, []);
+
+    if (aluno && !estado.alunos.some((a) => a.id === aluno.id)) {
+      localStorage.removeItem('imersao_aluno_id');
+      localStorage.removeItem('imersao_aluno_nome');
+      setAluno(null);
+      setErroLogin(
+        'Sua sessão foi encerrada pelo professor. Se necessário, entre novamente como um novo participante.'
+      );
+    }
+  }, [estado, sessaoVerificada, aluno]);
 
   // Mantém aluno sincronizado com dados vindos do servidor
   const alunoAtual = useMemo(() => {
@@ -114,6 +130,7 @@ export function JornadaClient({
       }
       localStorage.setItem('imersao_aluno_id', data.aluno.id);
       localStorage.setItem('imersao_aluno_nome', data.aluno.nome);
+      setSessaoVerificada(true);
       setAluno(data.aluno);
       recarregar();
     } catch {

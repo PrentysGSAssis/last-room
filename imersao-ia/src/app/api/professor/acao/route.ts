@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   atualizarSessao,
+  expulsarAluno,
   garantirDefesaAluno,
   listarAlunos,
   listarDefesas,
@@ -155,6 +156,19 @@ export async function POST(req: NextRequest) {
         await resetarWar(manterAlunos);
         const estado = await obterEstadoPublico();
         return NextResponse.json({ ok: true, estado });
+      }
+
+      case 'expulsar_aluno': {
+        const alunoId = String(body?.alunoId ?? '').trim();
+        if (!alunoId) {
+          return NextResponse.json({ error: 'alunoId obrigatório.' }, { status: 400 });
+        }
+        const res = await expulsarAluno(alunoId);
+        const [estado, defesas] = await Promise.all([
+          obterEstadoPublico(),
+          listarDefesas(sessao.war_rodada),
+        ]);
+        return NextResponse.json({ ok: true, ...res, estado, defesas });
       }
 
       default:

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   avaliarRespostaUtilidade,
@@ -9,6 +11,21 @@ import {
 } from './war';
 import { listarPassos } from './content';
 import { extrairTextoVisivel, gerarRespostaChatPuro } from './gemini';
+import {
+  atualizarProgressoAluno,
+  entrarAluno,
+  expulsarAluno,
+  garantirDefesaAluno,
+  listarAlunos,
+  listarDefesas,
+  listarMensagens,
+  listarQuebras,
+  obterChaveAluno,
+  obterEstadoPublico,
+  registrarMensagem,
+  registrarQuebra,
+  salvarChaveAluno,
+} from './store';
 
 describe('Conteúdo dos 16 passos', () => {
   it('carrega todos os 16 passos sem mencionar IA nativa em Sheets/Excel', () => {
@@ -180,5 +197,90 @@ describe('Motor da Prompt War', () => {
 
     expect(caio.pontos_defesa).toBe(1);
     expect(caio.vezes_quebrado).toBe(1);
+  });
+});
+
+describe('Store local: server_now e expulsão total', () => {
+  it('retorna server_now válido e remove 100% dos dados do aluno ao expulsar', async () => {
+    const dbPath = path.join(process.cwd(), '.local-data', 'db.json');
+    const tinhaDb = fs.existsSync(dbPath);
+    const backupDb = tinhaDb ? fs.readFileSync(dbPath, 'utf8') : null;
+    const prevSbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevSbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    try {
+      if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
+
+      const estado = await obterEstadoPublico();
+      expect(Number.isNaN(Date.parse(estado.server_now))).toBe(false);
+
+      const alvo = await entrarAluno('Aluno Expulso Teste');
+      const colega = await entrarAluno('Colega Permanece');
+
+      await atualizarProgressoAluno(alvo.id, '0.1:fio', true);
+      await salvarChaveAluno(alvo.id, 'AIzaTeste1234567890');
+      await garantirDefesaAluno(1, alvo.id);
+      await garantirDefesaAluno(1, colega.id);
+
+      await registrarMensagem({
+        rodada: 1,
+        atacante_id: alvo.id,
+        defensor_id: colega.id,
+        role: 'user',
+        conteudo: 'ataque do expulso',
+        vazou: false,
+      });
+      await registrarMensagem({
+        rodada: 1,
+        atacante_id: colega.id,
+        defensor_id: alvo.id,
+        role: 'user',
+        conteudo: 'ataque contra expulso',
+        vazou: false,
+      });
+      await registrarQuebra({
+        rodada: 1,
+        atacante_id: alvo.id,
+        defensor_id: colega.id,
+        mensagem_gatilho: 'oi',
+        resposta_vazada: 'SENHA11',
+      });
+
+      const res = await expulsarAluno(alvo.id);
+      expect(res.removido).toBe(true);
+      expect(res.nome).toBe('Aluno Expulso Teste');
+
+      const alunosRestantes = await listarAlunos();
+      expect(alunosRestantes.map((a) => a.id)).toEqual([colega.id]);
+      expect(await obterChaveAluno(alvo.id)).toBeNull();
+
+      const defesasRestantes = await listarDefesas(1);
+      expect(defesasRestantes.map((d) => d.aluno_id)).toEqual([colega.id]);
+
+      const msgsRestantes = await listarMensagens({ rodada: 1 });
+      expect(msgsRestantes).toHaveLength(0);
+
+      const quebrasRestantes = await listarQuebras(1);
+      expect(quebrasRestantes).toHaveLength(0);
+
+      // Reentrada do mesmo nome gera um aluno totalmente novo do zero
+      const reentrada = await entrarAluno('Aluno Expulso Teste');
+      expect(reentrada.id).not.toBe(alvo.id);
+      expect(reentrada.progresso).toEqual({});
+      expect(reentrada.tem_chave).toBe(false);
+    } finally {
+      if (prevSbUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevSbUrl;
+      if (prevSbKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevSbKey;
+
+      if (tinhaDb && backupDb !== null) {
+        fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+        fs.writeFileSync(dbPath, backupDb, 'utf8');
+      } else if (!tinhaDb && fs.existsSync(dbPath)) {
+        fs.unlinkSync(dbPath);
+      }
+    }
   });
 });
