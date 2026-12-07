@@ -36,9 +36,11 @@ Participe das 20 questões, confira os comentários das questões mais difíceis
 ## slides
 # K2 · Kahoot do Eixo 2
 ### Hora do desafio — 20 questões
-- Entre em **kahoot.it** com seu nome
-- Foco: **API Key, Make, Automação × Agente, n8n e Prompt Injection**
+- Entre em `kahoot.it` com seu nome
+- Foco: **API Key, Make, Automação × Agente, n8n e Injection**
 - Próxima parada após o intervalo: **Prompt War!**
+
+![Kahoot do Eixo 2 com 20 questões](/imgs/slides/23-kahoot-eixo2.svg)
 
 ## notas
 **Tempo:** 25 min (15:15–15:40)

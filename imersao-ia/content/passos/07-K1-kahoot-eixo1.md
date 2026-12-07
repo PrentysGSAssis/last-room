@@ -35,9 +35,11 @@ Participe das 20 questões, anote qual questão você achou mais difícil e tire
 ## slides
 # K1 · Kahoot do Eixo 1
 ### Hora do desafio — 20 questões
-- Entre em **kahoot.it** com seu nome
+- Entre em `kahoot.it` com seu nome
 - Foco: **LLM, Modelo × Chat, 5 Pilares e Assistentes**
-- Leia com calma os detalhes de cada alternativa!
+- Leia com calma cada alternativa antes de clicar!
+
+![Kahoot do Eixo 1 com 20 questões](/imgs/slides/11-kahoot-eixo1.svg)
 
 ## notas
 **Tempo:** 25 min (10:45–11:10)

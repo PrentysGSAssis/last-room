@@ -6,6 +6,7 @@ import {
   BookOpenCheck,
   CheckCircle2,
   KeyRound,
+  LogOut,
   MonitorPlay,
   Pause,
   Play,
@@ -91,6 +92,15 @@ export function ProfessorClient({ passos }: { passos: Passo[] }) {
     }
   };
 
+  const sairProfessor = () => {
+    localStorage.removeItem('imersao_prof_senha');
+    setSenha('');
+    setAutenticado(false);
+    setDefesas([]);
+    setFeedback('');
+    setErroAuth('');
+  };
+
   const disparar = async (payload: Record<string, any>, msgOk: string) => {
     try {
       await chamarAcao(payload);
@@ -169,6 +179,14 @@ export function ProfessorClient({ passos }: { passos: Passo[] }) {
             >
               <Trophy className="h-4 w-4" /> Placar Projetor
             </Link>
+            <button
+              type="button"
+              onClick={sairProfessor}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+              title="Deslogar do painel do professor"
+            >
+              <LogOut className="h-4 w-4" /> Sair
+            </button>
           </div>
         </header>
 

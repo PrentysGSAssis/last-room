@@ -10,6 +10,7 @@ import {
   Eye,
   FlaskConical,
   Lock,
+  LogOut,
   Send,
   Shield,
   Swords,
@@ -379,6 +380,16 @@ export function WarClient() {
             >
               Placar
             </Link>
+
+            <button
+              type="button"
+              onClick={() => encerrarSessaoLocal('')}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-rose-500/60 hover:bg-rose-950/50 hover:text-rose-200"
+              title="Sair da conta atual"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sair</span>
+            </button>
           </div>
         </header>
 

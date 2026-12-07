@@ -10,6 +10,7 @@ import {
   Download,
   ExternalLink,
   KeyRound,
+  LogOut,
   MapPin,
   Radio,
   Swords,
@@ -138,6 +139,13 @@ export function JornadaClient({
     }
   };
 
+  const sair = () => {
+    localStorage.removeItem('imersao_aluno_nome');
+    localStorage.removeItem('imersao_aluno_id');
+    setAluno(null);
+    setErroLogin('');
+  };
+
   const alternarProgresso = async (chave: string, marcado: boolean) => {
     if (!alunoAtual) return;
     // Otimista
@@ -200,7 +208,7 @@ export function JornadaClient({
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden pb-16">
-      <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
         {/* Cabeçalho estilo 42 */}
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -215,11 +223,7 @@ export function JornadaClient({
               {' · '}
               <button
                 type="button"
-                onClick={() => {
-                  localStorage.removeItem('imersao_aluno_nome');
-                  localStorage.removeItem('imersao_aluno_id');
-                  setAluno(null);
-                }}
+                onClick={sair}
                 className="underline hover:text-blue-600"
               >
                 trocar nome
@@ -261,6 +265,16 @@ export function JornadaClient({
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>Glossário</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={sair}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              title="Sair da conta atual"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sair</span>
             </button>
           </div>
         </header>
@@ -353,30 +367,45 @@ export function JornadaClient({
         {/* Trilha lateral + Cards */}
         <div className="mt-6 flex min-w-0 gap-6">
           {/* Stepper lateral */}
-          <aside className="hidden w-16 shrink-0 flex-col items-center sm:flex">
+          <aside className="hidden w-48 shrink-0 flex-col sm:flex lg:w-56">
             {passos.map((p, idx) => {
               const done = passoConcluido(p, progresso);
               const ativo = p.codigo === passoProfessor;
               return (
-                <div key={p.codigo} className="flex flex-col items-center">
+                <div key={p.codigo} className="flex flex-col">
                   <button
                     type="button"
                     onClick={() => {
                       setAbertos((prev) => ({ ...prev, [p.codigo]: true }));
                       cardRefs.current[p.codigo]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full border text-xs font-bold transition ${
-                      done
-                        ? 'border-emerald-600 bg-emerald-600 text-white'
-                        : ativo
-                        ? 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-100'
-                        : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'
-                    }`}
-                    title={`${p.codigo} — ${p.titulo}`}
+                    className="group flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition hover:bg-white/80"
+                    title={`${p.codigo} — ${p.titulo}: ${p.subtitulo}`}
                   >
-                    {p.codigo}
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition ${
+                        done
+                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          : ativo
+                          ? 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-100'
+                          : 'border-slate-300 bg-white text-slate-500 group-hover:border-blue-400'
+                      }`}
+                    >
+                      {p.codigo}
+                    </span>
+                    <span
+                      className={`line-clamp-2 min-w-0 flex-1 text-xs leading-tight font-semibold transition ${
+                        done
+                          ? 'text-emerald-700'
+                          : ativo
+                          ? 'text-blue-700'
+                          : 'text-slate-600 group-hover:text-slate-900'
+                      }`}
+                    >
+                      {p.titulo}
+                    </span>
                   </button>
-                  {idx < passos.length - 1 && <div className="h-6 w-px bg-slate-200" />}
+                  {idx < passos.length - 1 && <div className="ml-[23px] h-4 w-px bg-slate-200" />}
                 </div>
               );
             })}
